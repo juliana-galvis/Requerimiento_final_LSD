@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package servicios;
+option go_package = "example.com/serviciosAudio;pb";
+
+// Servicio 1: Gestión de Metadatos (Servidor de Audios)
+service MetadatosService {
+    // Iniciar sesión 
+    rpc IniciarSesion(LoginRequest) returns (LoginResponse);
+    // Para listar audios por tipo (Musica, Podcast, etc.)
+    rpc ListarAudiosPorTipo(TipoAudioRequest) returns (ListaAudiosResponse);
+    // Para buscar un audio específico y obtener su ID de streaming
+    rpc BuscarAudio(BusquedaRequest) returns (AudioMetadata);
+}
+
+// Servicio 2: Streaming (Servidor de Streaming)
+service StreamingService {
+    rpc DescargarAudio(StreamRequest) returns (stream AudioChunk);
+}
+
+// Mensajes para login
+message LoginRequest {
+    string nickname = 1;
+    string contrasena = 2;
+}
+
+message LoginResponse {
+    bool exitoso = 1;
+    string nickname = 2;
+    string mensaje = 3;
+}
+
+
+// --- Mensajes de Datos ---
+
+message TipoAudioRequest {
+    string tipo = 1; // "Musica", "Podcast", "Audiolibro", "RuidoBlanco"
+}
+
+message BusquedaRequest {
+    string nombre = 1;
+}
+
+message AudioMetadata {
+    string id = 1;
+    string titulo = 2;
+    string autor = 3;            
+    string duracion = 4;
+    string tipo = 5; 
+
+    string genero = 6;
+    string album = 7;
+    string sello_discografico = 8;
+    string nombre_episodio = 9;   
+    string notas_show = 10;
+    string narrador = 11;
+    string editorial = 12;
+    string isbn = 13;
+    string fuente_sonido = 14;
+    string uso_sugerido = 15;
+}
+
+message ListaAudiosResponse {
+    repeated AudioMetadata audios = 1;
+}
+
+message StreamRequest {
+    string id_audio = 1;
+}
+
+message AudioChunk {
+    bytes data = 1;
+}
