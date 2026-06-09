@@ -1,0 +1,5 @@
+node_modules/
+cliente html/node_modules/
+*.log
+dist/
+build/

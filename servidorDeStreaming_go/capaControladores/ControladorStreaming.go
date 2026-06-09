@@ -1,6 +1,7 @@
 package capacontroladores
 
 import (
+	"fmt"
 	capaFachada "servidorDeStreaming/capaFachada"
 
 	pb "example.com/serviciosAudio"
@@ -18,6 +19,8 @@ func NuevoServidorStreaming(fachada *capaFachada.FachadaStreaming) *ServidorStre
 }
 
 func (s *ServidorStreaming) DescargarAudio(req *pb.StreamRequest, stream pb.StreamingService_DescargarAudioServer) error {
+	fmt.Printf("ID recibido = '%s'\n", req.GetIdAudio())
+	fmt.Printf("REQUEST COMPLETO: %+v\n", req)
 	idAudio := req.IdAudio
 
 	if idAudio == "" {

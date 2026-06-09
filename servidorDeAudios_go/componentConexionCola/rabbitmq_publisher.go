@@ -25,7 +25,7 @@ type NotificacionCancion struct {
 
 func NewRabbitPublisher() (*RabbitPublisher, error) {
 	// 1. Intentar la conexión física
-	conn, err := amqp.Dial("amqp://admin:1234@192.168.18.32:5672/")
+	conn, err := amqp.Dial("amqp://admin:1234@192.168.56.1:5672/")
 	if err != nil {
 		return nil, fmt.Errorf("Error conectando a RabbitMQ: %v", err)
 	}

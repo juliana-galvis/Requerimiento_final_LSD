@@ -98,7 +98,7 @@ func (c *ClienteCallbackAdmin) NotificarReproduccion(idAudio, titulo, artista, g
 	for _, url := range urls {
 		go func(u string) {
 			client := &http.Client{Timeout: 5 * time.Second}
-			resp, err := client.Post(u+"/notificar", "application/json", bytes.NewBuffer(jsonData))
+			resp, err := client.Post(u, "application/json", bytes.NewBuffer(jsonData))
 			if err != nil {
 				log.Printf("Error notificando al administrador en %s: %v", u, err)
 				return

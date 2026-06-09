@@ -3,9 +3,9 @@ module servidorDeStreaming
 go 1.24.5
 
 require (
+	example.com/serviciosAudio v0.0.0
 	google.golang.org/grpc v1.79.3
 	google.golang.org/protobuf v1.36.11
-	example.com/serviciosAudio v0.0.0
 )
 
 replace example.com/serviciosAudio => ../serviciosAudio

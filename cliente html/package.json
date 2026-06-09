@@ -1,0 +1,21 @@
+{
+  "name": "cliente-html",
+  "version": "1.0.0",
+  "main": "cliente_receptor_fragmentos.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "google-protobuf": "^4.0.1",
+    "grpc-web": "^2.0.2"
+  },
+  "devDependencies": {
+    "grpc-tools": "^1.13.1",
+    "webpack": "^5.107.2",
+    "webpack-cli": "^6.0.1"
+  },
+  "description": ""
+}

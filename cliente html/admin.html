@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador - Spotify Unicauca</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <h1>🎵 Administrador — Spotify Unicauca</h1>
+
+    <div class="card">
+        <h2>Registrar nuevo audio</h2>
+        <form id="form-audio">
+            <label>Título:</label>
+            <input type="text" id="titulo" required><br>
+
+            <label>Artista:</label>
+            <input type="text" id="artista" required><br>
+
+            <label>Género:</label>
+            <input type="text" id="genero" required><br>
+
+            <label>Archivo MP3:</label>
+            <input type="file" id="archivo"><br>
+
+            <button type="submit">Registrar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Lista de audios</h2>
+        <button onclick="listarAudios()">Listar audios</button>
+        <div id="lista-audios"></div>
+    </div>
+
+    <div class="card">
+        <h2>Lista de géneros</h2>
+        <button onclick="listarGeneros()">Listar géneros</button>
+        <div id="lista-generos"></div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
