@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 )
 
 type ControladorAlmacenamientoCanciones struct {
@@ -20,7 +21,7 @@ func (thisC *ControladorAlmacenamientoCanciones) AlmacenarAudioCancion(w http.Re
 		return
 	}
 
-	file, _, err := r.FormFile("file") // usamos "_" para ignorar handler
+	file, _, err := r.FormFile("file")
 	if err != nil {
 		fmt.Println("Error leyendo archivo:", err)
 		http.Error(w, "Error leyendo el archivo: "+err.Error(), http.StatusBadRequest)
@@ -35,13 +36,34 @@ func (thisC *ControladorAlmacenamientoCanciones) AlmacenarAudioCancion(w http.Re
 	}
 
 	titulo := r.FormValue("titulo")
-	artista := r.FormValue("artista")
-	genero := r.FormValue("genero")
+	tipoAudio := r.FormValue("tipoAudio")
+
+	// Construir mapa de metadatos según lo enviado por el admin.js
+	metadatos := make(map[string]string)
+
+	switch tipoAudio {
+	case "Musica":
+		metadatos["artistaPrincipal"] = r.FormValue("artistaPrincipal")
+		metadatos["album"] = r.FormValue("album")
+		metadatos["generoMusical"] = r.FormValue("generoMusical")
+	case "Podcast":
+		metadatos["nombrePodcast"] = r.FormValue("nombrePodcast")
+		metadatos["tituloEpisodio"] = r.FormValue("tituloEpisodio")
+		metadatos["host"] = r.FormValue("host")
+	case "Audiolibro":
+		metadatos["tituloLibro"] = r.FormValue("tituloLibro")
+		metadatos["autor"] = r.FormValue("autor")
+		metadatos["narrador"] = r.FormValue("narrador")
+	case "RuidoBlanco":
+		metadatos["tipoSonido"] = r.FormValue("tipoSonido")
+		metadatos["fuenteAudio"] = r.FormValue("fuenteAudio")
+		metadatos["usoSugerido"] = r.FormValue("usoSugerido")
+	}
 
 	respuesta, err := thisC.Fachada.GuardarCancion(dtos.CancionAlmacenarDTOInput{
-		Titulo:  titulo,
-		Artista: artista,
-		Genero:  genero,
+		Titulo:    titulo,
+		TipoAudio: tipoAudio,
+		Metadatos: metadatos,
 	}, data)
 
 	if err != nil {
@@ -53,21 +75,34 @@ func (thisC *ControladorAlmacenamientoCanciones) AlmacenarAudioCancion(w http.Re
 	json.NewEncoder(w).Encode(respuesta)
 }
 
-func (thisC *ControladorAlmacenamientoCanciones) ListarAudiosCanciones(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Método no permitido", http.StatusMethodNotAllowed)
-		return
-	}
+// ListarAudiosCanciones y ListarGeneros se mantienen exactamente IGUALES.
+func (c *ControladorAlmacenamientoCanciones) ListarAudiosCanciones(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
 
-	lista, err := thisC.Fachada.ListarCanciones()
+	// 1. Capturar el parámetro '?tipo=' enviado desde funciones.js
+	tipoFiltro := r.URL.Query().Get("tipo")
+
+	// 2. Obtener todas las canciones desde la fachada
+	canciones, err := c.Fachada.ListarCanciones()
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		fmt.Fprintf(w, "Error al listar canciones: %v", err)
+		w.Write([]byte(`{"error": "No se pudieron listar los audios"}`))
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(lista)
+	// 3. Si viene un filtro específico (y no es vacío, "Todos" o "todos"), filtramos el arreglo
+	var cancionesFiltradas []dtos.CancionAlmacenadaDTORespuesta
+	for _, audio := range canciones {
+		// Validamos contra TipoAudio (ej: "Musica") o contra el Genero (ej: "Reggaeton") por si acaso
+		if tipoFiltro == "" || strings.EqualFold(tipoFiltro, "Todos") ||
+			strings.EqualFold(audio.TipoAudio, tipoFiltro) || strings.EqualFold(audio.Genero, tipoFiltro) {
+			cancionesFiltradas = append(cancionesFiltradas, audio)
+		}
+	}
+
+	// 4. Responder con el arreglo correctamente filtrado (o vacío si no hay coincidencias)
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(cancionesFiltradas)
 }
 
 func (thisC *ControladorAlmacenamientoCanciones) ListarGeneros(w http.ResponseWriter, r *http.Request) {

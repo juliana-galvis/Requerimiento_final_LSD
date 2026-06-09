@@ -11,12 +11,14 @@ import (
 )
 
 type Cancion struct {
-	Id       int
-	Titulo   string
-	Artista  string
-	Genero   string
-	Ruta     string
-	Duracion string
+	Id        int               `json:"id"`
+	Titulo    string            `json:"titulo"`
+	TipoAudio string            `json:"tipoAudio"` // Adición polimórfica
+	Artista   string            `json:"artista"`   // Mapeado automáticamente para retrocompatibilidad
+	Genero    string            `json:"genero"`    // Mapeado automáticamente para retrocompatibilidad
+	Metadatos map[string]string `json:"metadatos"` // Almacena el mapa completo clave-valor
+	Ruta      string            `json:"ruta"`
+	Duracion  string            `json:"duracion"`
 }
 
 type RepositorioCanciones struct {
@@ -40,14 +42,26 @@ func GetRepositorioCanciones() *RepositorioCanciones {
 	return instancia
 }
 
-func (r *RepositorioCanciones) GuardarCancion(titulo, genero, artista string, data []byte) (Cancion, error) {
+func (r *RepositorioCanciones) GuardarCancion(titulo, tipoAudio string, metadatos map[string]string, data []byte) (Cancion, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	rootPath := filepath.Join(".", "audios")
 	os.MkdirAll(rootPath, os.ModePerm)
 
-	fileName := fmt.Sprintf("%s_%s_%s.mp3", titulo, genero, artista)
+	// Extraer valores básicos de compatibilidad para el nombre de archivo de disco
+	artistaComun := metadatos["artistaPrincipal"]
+	if artistaComun == "" {
+		artistaComun = metadatos["nombrePodcast"]
+	}
+	if artistaComun == "" {
+		artistaComun = metadatos["autor"]
+	}
+	if artistaComun == "" {
+		artistaComun = "Desconocido"
+	}
+
+	fileName := fmt.Sprintf("%s_%s_%s.mp3", titulo, tipoAudio, artistaComun)
 	filePath := filepath.Join(rootPath, fileName)
 
 	err := os.WriteFile(filePath, data, 0644)
@@ -55,18 +69,43 @@ func (r *RepositorioCanciones) GuardarCancion(titulo, genero, artista string, da
 		return Cancion{}, fmt.Errorf("error al guardar archivo: %v", err)
 	}
 
+	// CORRECCIÓN CRÍTICA: Convertir la ruta relativa a absoluta para evitar fallos gRPC distributed
+	rutaAbsoluta, err := filepath.Abs(filePath)
+	if err != nil {
+		rutaAbsoluta = filePath // Respaldo por si falla la conversión
+	}
+
 	duracion, err := obtenerDuracionMP3(filePath)
 	if err != nil {
 		duracion = "Desconocida"
 	}
 
+	// Asignar los campos Artista y Genero dinámicamente según el Tipo de Audio
+	var artistaFinal, generoFinal string
+	switch tipoAudio {
+	case "Musica":
+		artistaFinal = metadatos["artistaPrincipal"]
+		generoFinal = metadatos["generoMusical"]
+	case "Podcast":
+		artistaFinal = metadatos["host"]
+		generoFinal = "Podcast"
+	case "Audiolibro":
+		artistaFinal = metadatos["autor"]
+		generoFinal = "Audiolibro"
+	case "RuidoBlanco":
+		artistaFinal = metadatos["fuenteAudio"]
+		generoFinal = "Meditación"
+	}
+
 	nueva := Cancion{
-		Id:       r.nextId,
-		Titulo:   titulo,
-		Artista:  artista,
-		Genero:   genero,
-		Ruta:     filePath,
-		Duracion: duracion,
+		Id:        r.nextId,
+		Titulo:    titulo,
+		TipoAudio: tipoAudio,
+		Artista:   artistaFinal,
+		Genero:    generoFinal,
+		Metadatos: metadatos,
+		Ruta:      rutaAbsoluta, // <-- Guardamos la ubicación raíz real del sistema
+		Duracion:  duracion,
 	}
 	r.canciones = append(r.canciones, nueva)
 	r.nextId++
@@ -86,7 +125,9 @@ func (r *RepositorioCanciones) ListarGeneros() []string {
 
 	generos := map[string]bool{}
 	for _, c := range r.canciones {
-		generos[c.Genero] = true
+		if c.Genero != "" {
+			generos[c.Genero] = true
+		}
 	}
 
 	var lista []string

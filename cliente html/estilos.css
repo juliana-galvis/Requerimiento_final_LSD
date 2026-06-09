@@ -1,157 +1,282 @@
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body{
-    min-height:100vh;
-    background:#121212;
-    color:white;
-    font-family:'Segoe UI',sans-serif;
-    padding:30px;
+body {
+    min-height: 100vh;
+    background: #121212;
+    color: white;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 30px;
 }
 
-.app{
-    max-width:1200px;
-    margin:auto;
+/* Permitir que la aplicación ocupe todo el ancho disponible de forma fluida */
+.app {
+    width: 100%;
+    margin: auto;
 }
 
-.card{
-    background:#1e1e1e;
-    border-radius:18px;
-    padding:20px;
-    margin-bottom:20px;
-    box-shadow:0 4px 20px rgba(0,0,0,.3);
+h1 {
+    color: #1db954;
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-align: center;
 }
 
-h1{
-    margin-bottom:20px;
+h2, h3 {
+    margin-bottom: 15px;
+    font-weight: 600;
 }
 
-h2{
-    margin-bottom:15px;
+/* Tarjetas con un diseño más limpio y moderno */
+.card {
+    background: #1e1e1e;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, .4);
+    border: 1px solid #2a2a2a;
 }
 
-.conexion{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
+/* Inputs y Selects estilizados */
+input, select {
+    width: 100%;
+    max-width: 300px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background: #2a2a2a;
+    color: white;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
 }
 
-input{
-    flex:1;
-    min-width:180px;
-    padding:12px;
-    border:none;
-    border-radius:10px;
-    background:#2a2a2a;
-    color:white;
+input:focus, select:focus {
+    border-color: #1db954;
 }
 
-button{
-    border:none;
-    cursor:pointer;
+/* === BOTONES GENERALES Y DE CONEXIÓN === */
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.25s ease;
 }
 
-#btnConectar{
-    background:#1db954;
-    color:white;
-    padding:12px 20px;
-    border-radius:10px;
+button:disabled {
+    opacity: .25;
+    cursor: not-allowed;
+    transform: none !important;
 }
 
-#btnDesconectar{
-    background:#d32f2f;
-    color:white;
-    padding:12px 20px;
-    border-radius:10px;
+#btnConectar, button[onclick="listarAudios()"] {
+    background: #1db954;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
 }
 
-.reacciones{
-    display:flex;
-    gap:15px;
-    margin-bottom:20px;
+#btnConectar:hover, button[onclick="listarAudios()"]:hover {
+    background: #17a74a;
+    box-shadow: 0 0 12px rgba(29, 185, 84, 0.3);
 }
 
-.emoji-btn{
-    width:70px;
-    height:70px;
-    border-radius:50%;
-    font-size:30px;
-    background:#2a2a2a;
-    transition:.25s;
+#btnDesconectar {
+    background: #d32f2f;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
 }
 
-.emoji-btn:hover{
-    transform:scale(1.15);
+#btnDesconectar:hover {
+    background: #b71c1c;
 }
 
-.acciones{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
+.conexion {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.accion-btn{
-    background:#2962ff;
-    color:white;
-    padding:12px 18px;
-    border-radius:10px;
+/* === NUEVA LISTA DE AUDIOS SUTIL === */
+#lista-audios {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
 }
 
-button:disabled{
-    opacity:.4;
-    cursor:not-allowed;
+/* Botones de la lista de audios sutiles (Gris oscuro, sin verde molesto) */
+#lista-audios button {
+    background: #252525;
+    color: #e0e0e0;
+    padding: 14px 18px;
+    border-radius: 8px;
+    text-align: left;
+    width: 100%;
+    border: 1px solid #2e2e2e;
 }
 
-.eventos{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-    gap:20px;
+#lista-audios button:hover {
+    background: #2f2f2f;
+    color: white;
+    border-color: #444;
+    padding-left: 24px; /* Efecto dinámico sutil al pasar el mouse */
 }
 
-.panel{
-    background:#1e1e1e;
-    border-radius:18px;
-    padding:20px;
+/* === CONTENEDOR HÍBRIDO (ACCIONES A LA IZQUIERDA, REACCIONES A LA DERECHA) === */
+.contenedor-interactivo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap; /* Soporte para pantallas pequeñas */
+    margin-top: 15px;
 }
 
-.contenedor{
-    position:relative;
-    overflow:hidden;
-    height:320px;
-    border-radius:12px;
-    background:#252525;
-    margin-top:10px;
+/* Bloque izquierdo de botones de control */
+.acciones {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.burbujaReaccion{
-    position:absolute;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%);
-    font-size:40px;
+/* Botones de acción unificados con tonos oscuros y elegantes (Sin Azul) */
+.accion-btn {
+    background: #333333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: 1px solid #444;
 }
 
-.burbujaInicio{
-    position:absolute;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#1db954;
-    padding:8px 12px;
-    border-radius:20px;
-    font-weight:bold;
+.accion-btn:hover:not(:disabled) {
+    background: #444444;
+    border-color: #555;
+    transform: translateY(-2px);
 }
 
-.burbujaPausa{
-    position:absolute;
-    top:20px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#ff7043;
-    padding:8px 12px;
-    border-radius:20px;
-    font-weight:bold;
+/* Bloque derecho de emojis */
+.reacciones {
+    display: flex;
+    gap: 12px;
+}
+
+.emoji-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 26px;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.emoji-btn:hover:not(:disabled) {
+    transform: scale(1.18);
+    background: #333;
+    border-color: #555;
+}
+
+/* === REPRODUCTOR DE AUDIO === */
+#audio-player {
+    width: 100%;
+    margin-bottom: 25px;
+    border-radius: 30px; /* Bordes redondeados modernos para el reproductor nativo */
+    outline: none;
+}
+
+/* === PANELES DE EVENTOS DISTRIBUIDOS === */
+.eventos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.panel {
+    background: #1e1e1e;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid #2a2a2a;
+}
+
+.contenedor {
+    position: relative;
+    overflow: hidden;
+    height: 300px;
+    border-radius: 10px;
+    background: #161616;
+    margin-top: 10px;
+    border: 1px solid #252525;
+}
+
+/* Estilos de las burbujas animadas */
+.burbujaReaccion {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+}
+
+.burbujaInicio {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1db954;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+    box-shadow: 0 4px 10px rgba(29,185,84,0.3);
+}
+
+.burbujaPausa {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff7043;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+    box-shadow: 0 4px 10px rgba(255,112,67,0.3);
+}
+
+/* Estilo sutil para la duración a la derecha en la lista de audios */
+.audio-duracion {
+    color: #888;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#lista-audios button:hover .audio-duracion {
+    color: #b3b3b3;
+}
+
+/* Badge moderno para el contador de usuarios activos en vivo */
+.badge-oyentes {
+    background: #2a2a2a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #3a3a3a;
+    animation: pulseConexion 2s infinite alternate;
+}
+
+@keyframes pulseConexion {
+    from { border-color: #3a3a3a; box-shadow: 0 0 5px rgba(29, 185, 84, 0.1); }
+    to { border-color: #1db954; box-shadow: 0 0 10px rgba(29, 185, 84, 0.3); }
 }

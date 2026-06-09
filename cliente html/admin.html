@@ -6,31 +6,112 @@
     <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-    <h1>🎵 Administrador — Spotify Unicauca</h1>
+    <h1>🎧 Administrador — Spotify Unicauca</h1>
 
     <div class="card">
         <h2>Registrar nuevo audio</h2>
         <form id="form-audio">
-            <label>Título:</label>
-            <input type="text" id="titulo" required><br>
+            <div class="form-group">
+                <label>Título General:</label>
+                <input type="text" id="titulo" required>
+            </div>
 
-            <label>Artista:</label>
-            <input type="text" id="artista" required><br>
+            <div class="form-group">
+                <label>Tipo de Audio:</label>
+                <select id="tipo-audio" onchange="cambiarCamposDinamicos()" required>
+                    <option value="">-- Seleccione Tipo --</option>
+                    <option value="Musica">Música</option>
+                    <option value="Podcast">Podcast</option>
+                    <option value="Audiolibro">Audiolibro</option>
+                    <option value="RuidoBlanco">Ruido Blanco</option>
+                </select>
+            </div>
 
-            <label>Género:</label>
-            <input type="text" id="genero" required><br>
+            <div id="campos-musica" class="campos-dinamicos" style="display: none;">
+                <h3>Metadatos de Música</h3>
+                <div class="form-group">
+                    <label>Artista Principal:</label>
+                    <input type="text" id="musica-artista">
+                </div>
+                <div class="form-group">
+                    <label>Álbum:</label>
+                    <input type="text" id="musica-album">
+                </div>
+                <div class="form-group">
+                    <label>Género Musical:</label>
+                    <input type="text" id="musica-genero">
+                </div>
+            </div>
 
-            <label>Archivo MP3:</label>
-            <input type="file" id="archivo"><br>
+            <div id="campos-podcast" class="campos-dinamicos" style="display: none;">
+                <h3>Metadatos de Podcast</h3>
+                <div class="form-group">
+                    <label>Nombre del Podcast:</label>
+                    <input type="text" id="podcast-nombre">
+                </div>
+                <div class="form-group">
+                    <label>Título del Episodio:</label>
+                    <input type="text" id="podcast-episodio">
+                </div>
+                <div class="form-group">
+                    <label>Anfitrión (Host):</label>
+                    <input type="text" id="podcast-host">
+                </div>
+            </div>
 
-            <button type="submit">Registrar</button>
+            <div id="campos-audiolibro" class="campos-dinamicos" style="display: none;">
+                <h3>Metadatos de Audiolibro</h3>
+                <div class="form-group">
+                    <label>Título del Libro:</label>
+                    <input type="text" id="libro-titulo">
+                </div>
+                <div class="form-group">
+                    <label>Autor:</label>
+                    <input type="text" id="libro-autor">
+                </div>
+                <div class="form-group">
+                    <label>Narrador:</label>
+                    <input type="text" id="libro-narrador">
+                </div>
+            </div>
+
+            <div id="campos-ruidoblanco" class="campos-dinamicos" style="display: none;">
+                <h3>Metadatos de Ruido Blanco</h3>
+                <div class="form-group">
+                    <label>Tipo de Sonido:</label>
+                    <input type="text" id="ruido-tipo" placeholder="Ej: Blanco, Marrón, Rosa">
+                </div>
+                <div class="form-group">
+                    <label>Fuente del Audio:</label>
+                    <input type="text" id="ruido-fuente" placeholder="Ej: Lluvia, Ventilador">
+                </div>
+                <div class="form-group">
+                    <label>Uso Sugerido:</label>
+                    <input type="text" id="ruido-uso" placeholder="Ej: Dormir, Concentración">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Archivo MP3:</label>
+                <input type="file" id="archivo" required>
+            </div>
+
+            <button type="submit">Registrar Audio</button>
         </form>
     </div>
 
     <div class="card">
         <h2>Lista de audios</h2>
-        <button onclick="listarAudios()">Listar audios</button>
+        <button onclick="listarAudios()" style="margin-bottom: 15px;">Listar audios</button>
+        
         <div id="lista-audios"></div>
+        
+        <div id="detalles-audio-admin" class="card" style="display: none; margin-top: 20px; padding: 20px;">
+            <h2 style="font-size: 1.2rem; color: #1db954; border-bottom: 1px dashed #333; padding-bottom: 8px; margin-bottom: 15px;">
+                Detalles del Recurso
+            </h2>
+            <div id="info-audio-admin"></div>
+        </div>
     </div>
 
     <div class="card">

@@ -27,16 +27,31 @@ func NuevaFachadaAlmacenamiento() *FachadaAlmacenamiento {
 			data, _ := os.ReadFile(f)
 			titulo := strings.TrimSuffix(filepath.Base(f), ".mp3")
 
-			genero := "Musica"
+			tipoAudio := "Musica"
+			metadatos := make(map[string]string)
+
 			if strings.Contains(strings.ToLower(f), "podcast") {
-				genero = "Podcast"
+				tipoAudio = "Podcast"
+				metadatos["nombrePodcast"] = "Podcast Inicial"
+				metadatos["tituloEpisodio"] = titulo
+				metadatos["host"] = "Desconocido"
 			} else if strings.Contains(strings.ToLower(f), "audiolibro") {
-				genero = "Audiolibro"
+				tipoAudio = "Audiolibro"
+				metadatos["tituloLibro"] = titulo
+				metadatos["autor"] = "Desconocido"
+				metadatos["narrador"] = "Desconocido"
 			} else if strings.Contains(strings.ToLower(f), "ruido") {
-				genero = "Ruido Blanco"
+				tipoAudio = "RuidoBlanco"
+				metadatos["tipoSound"] = "Ruido Blanco"
+				metadatos["fuenteAudio"] = "Sintético"
+				metadatos["usoSugerido"] = "Concentración"
+			} else {
+				metadatos["artistaPrincipal"] = "Desconocido"
+				metadatos["album"] = "Sencillo"
+				metadatos["generoMusical"] = "General"
 			}
 
-			repo.GuardarCancion(titulo, genero, "Desconocido", data)
+			repo.GuardarCancion(titulo, tipoAudio, metadatos, data)
 		}
 		fmt.Printf("Se inicializaron %d audios desde recursos\n", len(files))
 	}
@@ -54,7 +69,7 @@ func NuevaFachadaAlmacenamiento() *FachadaAlmacenamiento {
 }
 
 func (thisF *FachadaAlmacenamiento) GuardarCancion(objCancion dtos.CancionAlmacenarDTOInput, data []byte) (dtos.CancionAlmacenadaDTORespuesta, error) {
-	cancion, err := thisF.repo.GuardarCancion(objCancion.Titulo, objCancion.Genero, objCancion.Artista, data)
+	cancion, err := thisF.repo.GuardarCancion(objCancion.Titulo, objCancion.TipoAudio, objCancion.Metadatos, data)
 	if err != nil {
 		return dtos.CancionAlmacenadaDTORespuesta{}, err
 	}
@@ -62,22 +77,24 @@ func (thisF *FachadaAlmacenamiento) GuardarCancion(objCancion dtos.CancionAlmace
 	if thisF.conexionCola != nil {
 		thisF.conexionCola.PublicarNotificacion(componentconexioncola.NotificacionCancion{
 			Id:        fmt.Sprintf("%d", cancion.Id),
-			Titulo:    objCancion.Titulo,
-			Artista:   objCancion.Artista,
-			Genero:    objCancion.Genero,
+			Titulo:    cancion.Titulo,
+			Artista:   cancion.Artista,
+			Genero:    cancion.Genero,
 			FechaHora: time.Now().Format("2006-01-02 15:04:05"),
-			Frase:     "¡La música alegra el alma!",
-			Mensaje:   "Nueva canción almacenada: " + objCancion.Titulo,
+			Frase:     "¡Un nuevo audio polimórfico ha llegado!",
+			Mensaje:   "Nuevo audio registrado [" + cancion.TipoAudio + "]: " + cancion.Titulo,
 		})
 	}
 
 	return dtos.CancionAlmacenadaDTORespuesta{
-		Id:       cancion.Id,
-		Titulo:   cancion.Titulo,
-		Artista:  cancion.Artista,
-		Genero:   cancion.Genero,
-		Ruta:     cancion.Ruta,
-		Duracion: cancion.Duracion,
+		Id:        cancion.Id,
+		Titulo:    cancion.Titulo,
+		Artista:   cancion.Artista,
+		Genero:    cancion.Genero,
+		Ruta:      cancion.Ruta, // Mantiene la consistencia del path
+		Duracion:  cancion.Duracion,
+		TipoAudio: cancion.TipoAudio,
+		Metadatos: cancion.Metadatos,
 	}, nil
 }
 
@@ -90,15 +107,40 @@ func (thisF *FachadaAlmacenamiento) ListarCanciones() ([]dtos.CancionAlmacenadaD
 	var lista []dtos.CancionAlmacenadaDTORespuesta
 	for _, c := range canciones {
 		lista = append(lista, dtos.CancionAlmacenadaDTORespuesta{
-			Id:       c.Id,
-			Titulo:   c.Titulo,
-			Artista:  c.Artista,
-			Genero:   c.Genero,
-			Ruta:     c.Ruta,
-			Duracion: c.Duracion,
+			Id:        c.Id,
+			Titulo:    c.Titulo,
+			Artista:   c.Artista,
+			Genero:    c.Genero,
+			Ruta:      c.Ruta,
+			Duracion:  c.Duracion,
+			TipoAudio: c.TipoAudio,
+			Metadatos: c.Metadatos,
 		})
 	}
 	return lista, nil
+}
+
+func (thisF *FachadaAlmacenamiento) BuscarCancionPorId(id int) (dtos.CancionAlmacenadaDTORespuesta, error) {
+	canciones, err := thisF.repo.ListarCanciones()
+	if err != nil {
+		return dtos.CancionAlmacenadaDTORespuesta{}, err
+	}
+
+	for _, c := range canciones {
+		if c.Id == id {
+			return dtos.CancionAlmacenadaDTORespuesta{
+				Id:        c.Id,
+				Titulo:    c.Titulo,
+				Artista:   c.Artista,
+				Genero:    c.Genero,
+				Ruta:      c.Ruta,
+				Duracion:  c.Duracion,
+				TipoAudio: c.TipoAudio,
+				Metadatos: c.Metadatos,
+			}, nil
+		}
+	}
+	return dtos.CancionAlmacenadaDTORespuesta{}, fmt.Errorf("canción no encontrada en la fachada")
 }
 
 func (thisF *FachadaAlmacenamiento) ListarGeneros() []string {
